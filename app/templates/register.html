@@ -2,11 +2,11 @@
   <span class="auth-mark" aria-hidden="true">L</span>
   <p class="eyebrow">JOIN THE LIBRARY</p>
   <h1>Create an account</h1>
-  <p class="auth-description">Register as an Author or Member. Superuser accounts are created by an existing superuser. Add your personal avatar from your Profile after signing in.</p>
+  <p class="auth-description">Register as an Author or Member. Use your email address to sign in; your username is shown on your profile. Superuser accounts are created by an existing superuser. Add your personal avatar from your Profile after signing in.</p>
   {{error_box}}
   <form method="POST" action="/register" class="login-form">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-    <label for="username">Username</label>
+    <label for="username">Username (profile)</label>
     <input id="username" class="w3-input w3-border" type="text" name="username"
            minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="username" required>
     <label for="first_name">First name</label>

@@ -103,7 +103,8 @@ creates an initial Superuser if the database does not already contain one.
 If bootstrap credentials are not configured and no Superuser exists, the login
 page links to `/setup`, where the first account can be created. Environment
 bootstrap settings do not change the password of an account that already
-exists.
+exists. Sign in with the account's email address; usernames remain profile
+handles and are not used to authenticate.
 
 ## Environment Variables
 
@@ -113,9 +114,9 @@ exists.
 | `POSTGRES_USER` | Yes | PostgreSQL database user |
 | `POSTGRES_PASSWORD` | Yes | PostgreSQL database password |
 | `APP_PORT` | No | Web port; Docker Compose uses `8001` if not set |
-| `ADMIN_USERNAME` | No | Initial Superuser username; set it together with `ADMIN_PASSWORD` |
+| `ADMIN_USERNAME` | No | Initial Superuser profile username; set it together with `ADMIN_PASSWORD` |
 | `ADMIN_PASSWORD` | No | Initial Superuser password; must be at least 12 characters |
-| `ADMIN_EMAIL` | No | Initial Superuser email; defaults to `admin@localhost` |
+| `ADMIN_EMAIL` | No | Initial Superuser sign-in email; defaults to `admin@localhost` |
 | `COOKIE_SECURE` | No | Set to `true` behind an HTTPS reverse proxy; use `false` for local development |
 
 Compose configures the app's database and Redis connections on the internal
@@ -143,8 +144,9 @@ enforces ownership on book-management routes.
 
 ### Accounts and profiles
 
-1. Visit `/register` to register as an Author or Member.
-2. Sign in at `/login`.
+1. Visit `/register` to register as an Author or Member. Each account has a
+   username shown on its profile and a unique email address used to sign in.
+2. Sign in at `/login` with your email address and password.
 3. Open **Profile** to view account details and role-specific history.
 4. Change your password from Profile by confirming your current password. New
    passwords must contain at least 12 characters.
@@ -203,9 +205,11 @@ member records, 15 loan records, and 12 loan requests. It does not create a
 Superuser or delete existing data. The script is idempotent and does not add
 duplicate demo records when run again.
 
-Demo accounts use the password `DemoLibrary123!`. Demo accounts and data are
-for local development only; change or remove them before making an instance
-available to real users. Demo books do not include PDF files or cover images.
+Demo accounts use the password `DemoLibrary123!`. Sign in with each account's
+email address, for example `demo.author01@example.test` for `demo_author01`.
+Demo accounts and data are for local development only; change or remove them
+before making an instance available to real users. Demo books do not include
+PDF files or cover images.
 
 ## Data Persistence and Backups
 

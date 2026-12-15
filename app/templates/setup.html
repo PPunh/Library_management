@@ -2,11 +2,11 @@
   <span class="auth-mark" aria-hidden="true">L</span>
   <p class="eyebrow">ONE-TIME SETUP</p>
   <h1>Create your superuser</h1>
-  <p class="auth-description">Set up the first administrator account for this library.</p>
+  <p class="auth-description">Set up the first administrator account for this library. Use the email address to sign in; the username is shown on your profile.</p>
   {{error_box}}
   <form method="POST" action="/setup" class="login-form">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-    <label for="username">Username</label>
+    <label for="username">Username (profile)</label>
     <input id="username" class="w3-input w3-border" type="text" name="username"
            minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="username" required>
     <label for="first_name">First name</label>

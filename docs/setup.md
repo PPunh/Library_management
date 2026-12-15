@@ -25,8 +25,9 @@ docker compose up --build
 Open `http://localhost:8001`. If `ADMIN_USERNAME` and `ADMIN_PASSWORD` are set,
 the app creates an initial superuser when one does not already exist. Choose a
 unique, strong `ADMIN_PASSWORD` of at least 12 characters; no default
-application password is provided. Existing `admin` accounts are promoted to
-`superuser` for compatibility.
+application password is provided. Sign in with `ADMIN_EMAIL`; `ADMIN_USERNAME`
+is a profile handle and is not used for authentication. Existing `admin`
+accounts are promoted to `superuser` for compatibility.
 
 If no superuser exists and no bootstrap credentials are configured, the login
 page displays the `/setup` URL. Create the first superuser there; setup is
@@ -41,6 +42,8 @@ without HTTPS and appropriate network controls.
 - Public registration is limited to **Author** and **Member**. A Member account
   is linked to a library member record automatically. Only a Superuser can
   create additional accounts with any role, including another Superuser.
+- Users sign in with their email address and password. Usernames remain profile
+  handles and are used to identify accounts in management views.
 - **Superuser** manages all books, members, user accounts, and loan approvals.
   **Author** has separate **My Books** and **Other Authors** catalog pages;
   Authors can browse and read books from others but manage only their own.

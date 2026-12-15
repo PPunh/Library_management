@@ -131,6 +131,17 @@ bool valid_setup_username(const std::string& username) {
         });
 }
 
+std::string normalize_email(const std::string& email) {
+    const auto not_space = [](unsigned char ch) { return !std::isspace(ch); };
+    const auto first = std::find_if(email.begin(), email.end(), not_space);
+    if (first == email.end()) return {};
+    const auto last = std::find_if(email.rbegin(), email.rend(), not_space).base();
+    std::string normalized(first, last);
+    std::transform(normalized.begin(), normalized.end(), normalized.begin(),
+        [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return normalized;
+}
+
 std::string setup_body(const std::string& csrf_token, const std::string& error_message = "") {
     std::string error_box;
     if (!error_message.empty()) {
@@ -635,6 +646,7 @@ void migrate_schema(Database& db) {
     txn.exec("ALTER TABLE books ADD COLUMN IF NOT EXISTS cover_mime_type VARCHAR(32)");
     txn.exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT");
     txn.exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_mime_type VARCHAR(32)");
+    txn.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_ci ON users (lower(email))");
     txn.exec(
         "DO $$ BEGIN "
         "IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'books_book_type_check' "
@@ -660,6 +672,7 @@ void migrate_schema(Database& db) {
 
 void bootstrap_admin(Database& db, const std::string& username,
                      const std::string& password, const std::string& email) {
+    const std::string normalized_email = normalize_email(email);
     auto conn = db.connect();
     pqxx::work txn(conn);
     if (!txn.exec("SELECT id FROM users WHERE role = 'superuser' LIMIT 1").empty()) {
@@ -684,7 +697,7 @@ void bootstrap_admin(Database& db, const std::string& username,
     if (username.empty() || password.empty()) {
         throw std::runtime_error("Set both ADMIN_USERNAME and ADMIN_PASSWORD, or leave both empty to use /setup.");
     }
-    if (!valid_setup_username(username) || email.empty() || email.size() > 255) {
+    if (!valid_setup_username(username) || !valid_email(normalized_email)) {
         throw std::runtime_error("ADMIN_USERNAME or ADMIN_EMAIL is invalid.");
     }
     if (password.size() < 12) {
@@ -693,7 +706,7 @@ void bootstrap_admin(Database& db, const std::string& username,
     txn.exec_params(
         "INSERT INTO users (username, user_id, name, last_name, member_type, phone, email, password_hash, role) "
         "VALUES ($1, $1, 'Library', 'Administrator', 'staff', 'N/A', $2, $3, 'superuser')",
-        username, email, hash_password(password));
+        username, normalized_email, hash_password(password));
     txn.commit();
     std::cerr << "Created initial superuser account from environment configuration.\n";
 }
@@ -734,13 +747,11 @@ void register_routes(crow::SimpleApp& app, Database& db, bool secure_cookie) {
             const std::string username = param_value("username");
             const std::string first_name = param_value("first_name");
             const std::string last_name = param_value("last_name");
-            const std::string email = param_value("email");
+            const std::string email = normalize_email(param_value("email"));
             const std::string password = param_value("password");
             const std::string confirm_password = param_value("confirm_password");
-            const size_t at = email.find('@');
             if (!valid_setup_username(username) || first_name.empty() || first_name.size() > 255 ||
-                last_name.empty() || last_name.size() > 255 || email.size() > 255 ||
-                at == std::string::npos || at == 0 || at + 1 >= email.size() ||
+                last_name.empty() || last_name.size() > 255 || !valid_email(email) ||
                 password.size() < 12 || password.size() > 4096 ||
                 password != confirm_password) {
                 render_setup_page(res,
@@ -800,12 +811,12 @@ void register_routes(crow::SimpleApp& app, Database& db, bool secure_cookie) {
     CROW_ROUTE(app, "/login").methods(crow::HTTPMethod::POST)(
         [&db, cookie_flags](const crow::request& req, crow::response& res) {
             const auto params = req.get_body_params();
-            const char* username_value = params.get("username");
+            const char* email_value = params.get("email");
             const char* password_value = params.get("password");
-            const std::string username = username_value ? username_value : "";
+            const std::string email = normalize_email(email_value ? email_value : "");
             const std::string password = password_value ? password_value : "";
-            if (username.empty() || password.empty()) {
-                render_login(res, "Please enter your username and password.", 400);
+            if (email.empty() || password.empty()) {
+                render_login(res, "Please enter your email and password.", 400);
                 return;
             }
 
@@ -814,10 +825,10 @@ void register_routes(crow::SimpleApp& app, Database& db, bool secure_cookie) {
                 pqxx::work txn(conn);
                 const pqxx::result result = txn.exec_params(
                     "SELECT id, username, name, last_name, role, password_hash "
-                    "FROM users WHERE username = $1 LIMIT 1", username);
+                    "FROM users WHERE lower(email) = $1 LIMIT 1", email);
                 if (result.empty()) {
                     txn.commit();
-                    render_login(res, "The username or password is incorrect.", 401);
+                    render_login(res, "The email or password is incorrect.", 401);
                     return;
                 }
 
@@ -825,12 +836,12 @@ void register_routes(crow::SimpleApp& app, Database& db, bool secure_cookie) {
                 bool needs_upgrade = false;
                 if (!verify_password(password, stored_hash, needs_upgrade)) {
                     txn.commit();
-                    render_login(res, "The username or password is incorrect.", 401);
+                    render_login(res, "The email or password is incorrect.", 401);
                     return;
                 }
                 if (needs_upgrade) {
-                    txn.exec_params("UPDATE users SET password_hash = $1 WHERE username = $2",
-                                    hash_password(password), username);
+                    txn.exec_params("UPDATE users SET password_hash = $1 WHERE id = $2",
+                                    hash_password(password), result[0]["id"].as<int>());
                 }
                 txn.commit();
 
@@ -872,7 +883,7 @@ void register_routes(crow::SimpleApp& app, Database& db, bool secure_cookie) {
             const std::string username = param_value("username");
             const std::string first_name = param_value("first_name");
             const std::string last_name = param_value("last_name");
-            const std::string email = param_value("email");
+            const std::string email = normalize_email(param_value("email"));
             const std::string phone = param_value("phone");
             const std::string role = param_value("role");
             const std::string password = param_value("password");
@@ -1370,10 +1381,11 @@ void register_routes(crow::SimpleApp& app, Database& db, bool secure_cookie) {
             }
             const std::string body =
                 "<div class=\"w3-card w3-white w3-round w3-padding\"><h1>Create account</h1>"
-                "<p class=\"page-lede\">Only superusers can create another superuser.</p>"
+                "<p class=\"page-lede\">Users sign in with their email address. Usernames are profile handles. "
+                "Only superusers can create another superuser.</p>"
                 "<form method=\"POST\" action=\"/users\" class=\"standalone-form\">"
                 "<input type=\"hidden\" name=\"csrf_token\" value=\"{{csrf_token}}\">"
-                "<div class=\"form-grid\"><p><label>Username</label><input class=\"w3-input w3-border\" "
+                "<div class=\"form-grid\"><p><label>Username (profile)</label><input class=\"w3-input w3-border\" "
                 "name=\"username\" minlength=\"3\" maxlength=\"32\" required></p>"
                 "<p><label>First name</label><input class=\"w3-input w3-border\" "
                 "name=\"first_name\" maxlength=\"255\" required></p>"
@@ -1486,7 +1498,7 @@ void register_routes(crow::SimpleApp& app, Database& db, bool secure_cookie) {
             const std::string username = param_value("username");
             const std::string first_name = param_value("first_name");
             const std::string last_name = param_value("last_name");
-            const std::string email = param_value("email");
+            const std::string email = normalize_email(param_value("email"));
             const std::string phone = param_value("phone");
             const std::string role = param_value("role");
             const std::string password = param_value("password");
