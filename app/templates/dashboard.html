@@ -1,0 +1,46 @@
+<section class="dashboard-card">
+  <div class="dashboard-heading">
+    <div>
+      <p class="eyebrow">OVERVIEW</p>
+      <h1>Welcome, {{full_name}}</h1>
+      <p class="page-lede">Here is what is happening in your library today.</p>
+    </div>
+    <span class="role-pill">{{role}}</span>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span class="stat-label">Book titles</span>
+      <strong class="stat-value">{{book_count}}</strong>
+      <span class="stat-note">In your collection</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Available copies</span>
+      <strong class="stat-value">{{available_count}}</strong>
+      <span class="stat-note">Ready to check out</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Members</span>
+      <strong class="stat-value">{{member_count}}</strong>
+      <span class="stat-note">Registered readers</span>
+    </article>
+  </div>
+
+  <div class="overdue-summary">
+    <span class="overdue-indicator" aria-hidden="true"></span>
+    <span><strong>{{overdue_count}}</strong> overdue loans need attention</span>
+    <a href="/loans">View loans</a>
+  </div>
+
+  <div class="quick-actions">
+    <div>
+      <p class="eyebrow">QUICK ACTIONS</p>
+      <h2>Keep things moving</h2>
+    </div>
+    <div class="action-links">
+      <a href="/books" class="action-card"><span class="action-icon">B</span><span><strong>Books</strong><small>Manage your collection</small></span><span class="action-arrow">→</span></a>
+      <a href="/members" class="action-card"><span class="action-icon">M</span><span><strong>Members</strong><small>Manage reader accounts</small></span><span class="action-arrow">→</span></a>
+      <a href="/loans" class="action-card"><span class="action-icon">L</span><span><strong>Loans</strong><small>Check books in or out</small></span><span class="action-arrow">→</span></a>
+    </div>
+  </div>
+</section>

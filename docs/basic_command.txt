@@ -1,0 +1,17 @@
+# Build Docker
+docker compose build
+
+# Build no-cache
+docker compose build --no-cache
+
+# Run Docker container
+docker compose up -d
+
+#.evn setting up
+APP_PORT=8001
+POSTGRES_DB=library_management_db
+POSTGRES_USER=library_user_admin11
+POSTGRES_PASSWORD=library_password_Admin11@9889$$
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=22d71212b17a4833129141930dddc12a53c499418cedcd4807f40b32b9694bfc
+ADMIN_EMAIL=admin@localhost

@@ -1,0 +1,16 @@
+<section class="auth-card">
+  <span class="auth-mark" aria-hidden="true">L</span>
+  <p class="eyebrow">LIBRARY PORTAL</p>
+  <h1>Welcome back</h1>
+  <p class="auth-description">Sign in to manage your library.</p>
+  {{error_box}}
+  {{setup_link}}
+  <form method="POST" action="/login" class="login-form">
+    <label for="username">Username</label>
+    <input id="username" class="w3-input w3-border" type="text" name="username" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" class="w3-input w3-border" type="password" name="password" autocomplete="current-password" required>
+    <button class="w3-button w3-teal w3-block" type="submit">Log in</button>
+  </form>
+  {{registration_link}}
+</section>

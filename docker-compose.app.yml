@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cpp_app_web
+    environment:
+      APP_PORT: ${APP_PORT:-8001}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PDF_STORAGE_DIR: /data/pdfs
+    volumes:
+      - library_pdfs:/data/pdfs
+    ports:
+      - "${APP_PORT:-8001}:${APP_PORT:-8001}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app_net
+    restart: unless-stopped
+
+volumes:
+  library_pdfs:

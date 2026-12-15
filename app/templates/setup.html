@@ -1,0 +1,30 @@
+<section class="auth-card">
+  <span class="auth-mark" aria-hidden="true">L</span>
+  <p class="eyebrow">ONE-TIME SETUP</p>
+  <h1>Create your superuser</h1>
+  <p class="auth-description">Set up the first administrator account for this library.</p>
+  {{error_box}}
+  <form method="POST" action="/setup" class="login-form">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label for="username">Username</label>
+    <input id="username" class="w3-input w3-border" type="text" name="username"
+           minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="username" required>
+    <label for="first_name">First name</label>
+    <input id="first_name" class="w3-input w3-border" type="text" name="first_name"
+           maxlength="255" autocomplete="given-name" required>
+    <label for="last_name">Last name</label>
+    <input id="last_name" class="w3-input w3-border" type="text" name="last_name"
+           maxlength="255" autocomplete="family-name" required>
+    <label for="email">Email</label>
+    <input id="email" class="w3-input w3-border" type="email" name="email"
+           maxlength="255" autocomplete="email" required>
+    <label for="password">Password</label>
+    <input id="password" class="w3-input w3-border" type="password" name="password"
+           minlength="12" maxlength="4096" autocomplete="new-password" required>
+    <label for="confirm_password">Confirm password</label>
+    <input id="confirm_password" class="w3-input w3-border" type="password" name="confirm_password"
+           minlength="12" maxlength="4096" autocomplete="new-password" required>
+    <button class="w3-button w3-teal w3-block" type="submit">Create superuser</button>
+  </form>
+  <p class="auth-footnote">This page is disabled after the first superuser is created.</p>
+</section>

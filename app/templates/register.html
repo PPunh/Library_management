@@ -1,0 +1,38 @@
+<section class="auth-card">
+  <span class="auth-mark" aria-hidden="true">L</span>
+  <p class="eyebrow">JOIN THE LIBRARY</p>
+  <h1>Create an account</h1>
+  <p class="auth-description">Register as an Author or Member. Superuser accounts are created by an existing superuser. Add your personal avatar from your Profile after signing in.</p>
+  {{error_box}}
+  <form method="POST" action="/register" class="login-form">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label for="username">Username</label>
+    <input id="username" class="w3-input w3-border" type="text" name="username"
+           minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="username" required>
+    <label for="first_name">First name</label>
+    <input id="first_name" class="w3-input w3-border" type="text" name="first_name"
+           maxlength="255" autocomplete="given-name" required>
+    <label for="last_name">Last name</label>
+    <input id="last_name" class="w3-input w3-border" type="text" name="last_name"
+           maxlength="255" autocomplete="family-name" required>
+    <label for="email">Email</label>
+    <input id="email" class="w3-input w3-border" type="email" name="email"
+           maxlength="255" autocomplete="email" required>
+    <label for="phone">Phone</label>
+    <input id="phone" class="w3-input w3-border" type="tel" name="phone"
+           maxlength="50" autocomplete="tel" required>
+    <label for="role">Account type</label>
+    <select id="role" class="w3-select w3-border" name="role" required>
+      <option value="member">Member - read books and request physical loans</option>
+      <option value="author">Author - manage your own book catalog</option>
+    </select>
+    <label for="password">Password</label>
+    <input id="password" class="w3-input w3-border" type="password" name="password"
+           minlength="12" maxlength="4096" autocomplete="new-password" required>
+    <label for="confirm_password">Confirm password</label>
+    <input id="confirm_password" class="w3-input w3-border" type="password" name="confirm_password"
+           minlength="12" maxlength="4096" autocomplete="new-password" required>
+    <button class="w3-button w3-teal w3-block" type="submit">Create account</button>
+  </form>
+  <p class="auth-footnote">Already registered? <a href="/login">Log in</a></p>
+</section>

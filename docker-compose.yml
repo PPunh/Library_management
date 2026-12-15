@@ -1,0 +1,8 @@
+include:
+  - docker-compose.db.yml
+  - docker-compose.redis.yml
+  - docker-compose.app.yml
+
+networks:
+  app_net:
+    driver: bridge
